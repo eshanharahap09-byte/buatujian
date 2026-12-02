@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Transporter</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e5222f;--pad:#3b3b3b;--f:'Bebas Neue',Haettenschweiler,'Arial Narrow Bold',Impact,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#fff;font:600 13px/1.35 system-ui,sans-serif;color:#000}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+.frame{min-height:100vh;display:grid;place-items:center;padding:16px}
+
+/* login */
+.lcard{width:min(300px,92vw);display:grid;gap:12px;padding:26px 22px;border:5px solid #8a8a8a;border-radius:26px;background:#fff}
+.lcard h1{margin:0 0 6px;font:400 36px var(--f);text-align:center;letter-spacing:.04em}
+.lcard input{width:100%;padding:9px 10px;border:2px solid #000;border-radius:4px;font:inherit;background:#fff}
+.blk{background:#000;color:#fff;border-radius:99px;padding:9px;font-weight:700;text-align:center;text-decoration:none;display:block}
+#app{display:none}#app:target{display:grid}body:has(#app:target) #login{display:none}
+.soc{display:flex;justify-content:center;gap:16px}
+.soc i{width:28px;height:28px;display:grid;place-items:center;font:800 15px system-ui;font-style:normal;border:2px solid currentColor;border-radius:50%}
+
+/* controller */
+.shell{container-type:inline-size;width:min(96vw,920px);aspect-ratio:1.75;background:#000;border-radius:11cqw/12cqw;padding:5cqw 6cqw;display:grid;grid-template-columns:minmax(0,27fr) minmax(0,38fr) minmax(0,27fr);gap:2.5cqw;font-size:1.7cqw;color:#fff}
+.left,.mid-col,.right{display:flex;flex-direction:column;min-height:0}
+.pill{display:inline-flex;align-items:center;gap:.8cqw;background:#fff;color:#000;border-radius:99px;padding:.5cqw 1.4cqw;font-weight:700;font-size:1.5cqw;align-self:flex-start;white-space:nowrap}
+.pill i{width:1.1cqw;height:1.1cqw;border-radius:50%;background:#bbb}
+.pill.on i{background:#18a05e}
+.dpad{margin:auto;display:grid;grid-template-columns:repeat(3,7.4cqw);grid-template-rows:repeat(3,7.4cqw);gap:.8cqw}
+.dpad button{background:var(--pad);border-radius:1.4cqw;font-size:2.6cqw;color:#fff;touch-action:none;transition:background .1s,transform .1s}
+.dpad button.act{background:#fff;color:#000;transform:scale(.94)}
+.dpad [data-d=up]{grid-area:1/2}.dpad [data-d=left]{grid-area:2/1}.dpad [data-d=right]{grid-area:2/3}.dpad [data-d=down]{grid-area:3/2}
+.dpad .mid{grid-area:2/2;background:#000;border:.5cqw solid #666;border-radius:50%}
+.dpad .mid.on{background:#18a05e;border-color:#fff}
+.hatch{height:2.6cqw;width:9cqw;background:repeating-linear-gradient(115deg,#fff 0 .35cqw,transparent .35cqw 1.4cqw);opacity:.8}
+
+.mid-col{gap:1.6cqw}
+.scr{flex:1;min-height:0;background:#fff;color:#000;border-radius:3cqw;padding:2cqw 2.2cqw;display:flex;flex-direction:column;gap:1cqw;overflow:hidden}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.pill.lt{background:#fff;border:.25cqw solid #000;font-size:1.3cqw}
+.ic{width:3cqw;height:3cqw;border:.25cqw solid #000;border-radius:50%;font-size:1.8cqw;display:grid;place-items:center}
+.scr h2{margin:.6cqw 0;font:400 7.4cqw/.9 var(--f);letter-spacing:.01em;overflow:hidden}
+.sp{margin:0;font-size:1.4cqw}.sp b{float:right}
+.msg{margin:0;font-size:1.3cqw;font-weight:500;color:#444;overflow:auto}
+.msg[data-k=err]{color:var(--red)}.msg[data-k=ok]{color:#0c7a45}
+.wide{background:#fff;color:#000;border-radius:99px;padding:1cqw;font-weight:800;font-size:1.7cqw}
+.wide.off{background:var(--red);color:#fff}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:1.8cqw;border-radius:99px;background:linear-gradient(90deg,#000 var(--f),#ddd var(--f));cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:2.8cqw;height:2.8cqw;border-radius:50%;background:#fff;border:.5cqw solid #000}
+input[type=range]::-moz-range-thumb{width:2cqw;height:2cqw;border-radius:50%;background:#fff;border:.5cqw solid #000}
+
+.right{align-items:flex-end;gap:1.4cqw;padding-top:3cqw}
+.sb{display:grid;justify-items:center;gap:.5cqw;margin-right:2cqw}
+.sb button{width:6.4cqw;height:6.4cqw;border-radius:1.6cqw;background:var(--pad);font-size:3cqw;color:#fff}
+.sb button:active{background:#fff;color:#000}
+.sb small{font-size:1.2cqw;color:#aaa;letter-spacing:.1em}
+.stop{margin-top:auto;display:flex;align-items:center;gap:1.2cqw;background:var(--red);color:#fff;border-radius:99px;padding:.7cqw .8cqw .7cqw 2cqw;font:400 3cqw var(--f);letter-spacing:.05em}
+.stop b{width:3.6cqw;height:3.6cqw;border-radius:50%;background:#fff;display:block;box-shadow:inset 0 0 0 .9cqw #fff,inset 0 0 0 1.8cqw #000}
+.stop:active{filter:brightness(.85)}
+
+@media(max-width:560px) and (orientation:portrait){.shell{width:150vw;max-width:none;transform:scale(.64);transform-origin:center;margin:-10vh -25vw}}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN (Desktop 4 & 5) -->
+<main id="login" class="frame">
+  <form class="lcard" id="lf" action="#app">
+    <h1>LOGIN</h1>
+    <input type="text" placeholder="Username" aria-label="Username">
+    <input type="password" placeholder="Password" aria-label="Password">
+    <a class="blk" id="guest" href="#app">Masuk tanpa akun</a>
+    <div class="soc"><i style="color:#ea4335">G</i><i style="color:#e1306c">◎</i><i style="color:#1877f2">f</i></div>
+    <button class="blk">Login</button>
+  </form>
+</main>
+
+<!-- CONTROLLER (Desktop 1 & 2) -->
+<main id="app" class="frame">
+  <div class="shell">
+    <section class="left">
+      <span class="pill" id="st"><i id="dot"></i>Belum terhubung</span>
+      <div class="dpad">
+        <button data-d="up" aria-label="Maju">▲</button>
+        <button data-d="left" aria-label="Kiri">◀</button>
+        <button id="pw" class="mid" aria-label="Motor" aria-pressed="false"></button>
+        <button data-d="right" aria-label="Kanan">▶</button>
+        <button data-d="down" aria-label="Mundur">▼</button>
+      </div>
+      <div class="hatch"></div>
+    </section>
+
+    <section class="mid-col">
+      <div class="scr">
+        <div class="hd"><span class="pill lt" id="mt">Motor mati</span><button class="ic" id="clr" aria-label="Bersihkan">↺</button></div>
+        <h2>ROBOT<br>TRANSPORTER</h2>
+        <input type="range" id="spd" min="0" max="100" value="50" aria-label="Kecepatan" style="--f:50%">
+        <p class="sp">Kecepatan <b id="sv">50%</b></p>
+        <p id="msg" class="msg">Hubungkan micro:bit lewat Bluetooth untuk mulai. Tahan tombol arah untuk bergerak.</p>
+      </div>
+      <button class="wide" id="conn">⚡ Hubungkan</button>
+    </section>
+
+    <section class="right">
+      <div class="sb"><button id="up" aria-label="Lebih cepat">＋</button><small>CEPAT</small></div>
+      <div class="sb"><button id="dn" aria-label="Lebih pelan">－</button><small>PELAN</small></div>
+      <button class="stop" id="stop">STOP<b></b></button>
+    </section>
+  </div>
+</main>
+
+<script>
+const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const UART='6e400001-b5a3-f393-e0a9-e50e24dcca9e',enc=new TextEncoder();
+let dev,rx,connected=false,engaged=false,manual=false,q=Promise.resolve(),warnAt=0;
+const say=(m,k='')=>{$('msg').textContent=m;$('msg').dataset.k=k};
+
+/* login (tampilan saja, belum ada server) */
+const show=()=>{$('login').style.display='none';$('app').style.display='grid'};
+$('lf').onsubmit=e=>{e.preventDefault();show()};$('guest').onclick=e=>{e.preventDefault();show()};
+if(location.hash==='#app')show();
+
+/* bluetooth */
+function send(d){
+  if(!rx||!dev||!dev.gatt.connected){if(Date.now()-warnAt>3000){warnAt=Date.now();say('Belum terhubung ke micro:bit.','err')}return}
+  q=q.then(()=>{const b=enc.encode(d+'\n');return rx.properties.write?rx.writeValue(b):rx.writeValueWithoutResponse(b)}).catch(e=>say('Gagal kirim: '+e.message,'err'));
+}
+function setConn(on,txt){
+  connected=on;$('st').lastChild.textContent=txt||(on?'Terhubung':'Belum terhubung');
+  $('st').classList.toggle('on',on);$('conn').textContent=on?'⏻ Putuskan':'⚡ Hubungkan';$('conn').classList.toggle('off',on);
+  if(!on&&engaged)setMotor(false,true);
+}
+async function link(){
+  setConn(false,'Menghubungkan…');let sv,err;
+  for(let i=1;i<=3;i++){
+    try{const g=await Promise.race([dev.gatt.connect(),sleep(15000).then(()=>{throw new Error('waktu habis')})]);sv=await g.getPrimaryService(UART);err=null;break}
+    catch(e){err=e;if(e.name==='SecurityError'||e.name==='NotFoundError')break;await sleep(1200)}
+  }
+  if(err)throw err;
+  const cs=await sv.getCharacteristics();
+  rx=cs.find(c=>c.properties.write||c.properties.writeWithoutResponse);
+  if(!rx)throw new Error('UART tidak punya jalur kirim');
+  const tx=cs.find(c=>c.properties.notify);
+  if(tx){try{await tx.startNotifications();tx.addEventListener('characteristicvaluechanged',e=>say('micro:bit: '+new TextDecoder().decode(e.target.value).trim()))}catch(e){}}
+  setConn(true);say('Tersambung ke '+(dev.name||'micro:bit')+'. Tekan lingkaran tengah untuk menyalakan motor.','ok');
+}
+async function connect(){
+  if(!navigator.bluetooth||!isSecureContext){say('Pakai Chrome/Edge lewat https atau localhost agar Bluetooth jalan.','err');return}
+  try{
+    manual=false;setConn(false,'Mencari…');
+    dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'BBC micro:bit'},{namePrefix:'Calliope mini'},{services:[UART]}],optionalServices:[UART]});
+    dev.addEventListener('gattserverdisconnected',onDisc);await link();
+  }catch(e){
+    say(({NotFoundError:'Tidak ada perangkat dipilih.',SecurityError:'Bluetooth diblokir. Buka lewat https atau localhost.',NetworkError:'Gagal menyambung. Nyalakan ulang micro:bit.'}[e.name])||('Gagal terhubung: '+e.message),'err');
+    setConn(false);
+  }
+}
+async function onDisc(){
+  const was=connected;rx=null;setConn(false);releaseAll();
+  if(manual||!was)return;say('Bluetooth terputus. Mencoba menyambung ulang…','err');
+  for(let i=0;i<3;i++){await sleep(1500);try{await link();return}catch(e){}}
+  say('Tidak bisa tersambung ulang. Tekan Hubungkan.','err');
+}
+$('conn').onclick=()=>{if(!connected){connect();return}manual=true;estop(true);dev.gatt.disconnect();say('Koneksi diputus.')};
+
+/* motor & kecepatan */
+function setMotor(on,quiet){
+  if(on&&!connected){say('Hubungkan micro:bit dulu.','err');return}
+  engaged=on;$('pw').classList.toggle('on',on);$('pw').setAttribute('aria-pressed',on);$('mt').textContent=on?'Motor menyala':'Motor mati';
+  if(connected)send(on?'motor:1':'motor:0');if(!quiet)say(on?'Motor menyala.':'Motor mati.',on?'ok':'');
+}
+$('pw').onclick=()=>setMotor(!engaged);
+function setSpeed(v,send_=true){
+  v=Math.max(0,Math.min(100,Math.round(v)));$('spd').value=v;$('spd').style.setProperty('--f',v+'%');$('sv').textContent=v+'%';
+  if(send_){send('speed:'+v);say('Kecepatan '+v+'%.')}
+}
+$('spd').oninput=e=>setSpeed(e.target.value,false);
+$('spd').onchange=e=>setSpeed(e.target.value);
+$('up').onclick=()=>setSpeed(+$('spd').value+25);
+$('dn').onclick=()=>setSpeed(+$('spd').value-25);
+
+/* arah: tombol + keyboard */
+const CMD={up:'LEFT',down:'RIGHT',left:'UP',right:'DOWN'}; // ubah di sini kalau arah robot tertukar
+const NAMES={up:'Maju',down:'Mundur',left:'Belok kiri',right:'Belok kanan'},dirs={tombol:{},keyboard:{}};
+const anyDir=d=>Object.values(dirs).some(s=>s[d]);
+function setDir(src,d,on){
+  const was=anyDir(d);dirs[src][d]=on;const now=anyDir(d);if(was===now)return;
+  const c=CMD[d];send(now?c:c.toLowerCase());const b=document.querySelector('.dpad [data-d='+d+']');if(b)b.classList.toggle('act',now);
+  if(now)say(NAMES[d]+' → kirim '+c);
+}
+function releaseAll(){for(const s in dirs)for(const d in dirs[s])if(dirs[s][d])setDir(s,d,false)}
+function estop(quiet){releaseAll();send('STOP');send('stop');if(!quiet)say('STOP! Semua gerakan dihentikan.','err')}
+$('stop').onclick=()=>estop();
+$('clr').onclick=()=>say('Siap.');
+
+document.querySelectorAll('.dpad [data-d]').forEach(b=>{
+  const d=b.dataset.d,on=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setDir('tombol',d,true)},off=()=>setDir('tombol',d,false);
+  b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,off));
+});
+const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+addEventListener('keydown',e=>{
+  if($('app').style.display!=='grid'||(e.target.tagName==='INPUT'&&e.target.type!=='range'))return;
+  if(e.code==='Space'){e.preventDefault();estop();return}
+  const d=KM[e.code];if(!d||e.repeat)return;e.preventDefault();setDir('keyboard',d,true);
+});
+addEventListener('keyup',e=>{const d=KM[e.code];if(d)setDir('keyboard',d,false)});
+addEventListener('blur',releaseAll);
+
+</script>
+</body>
+</html>
