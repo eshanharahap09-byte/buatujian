@@ -1,1 +1,1 @@
-# buatujian
+Assalamualaikum! kali ini saya mau ngasih tau nih, Apasih project ini jadi ini tuh project tentang sebuah robot yang dapat di control menggunakan sebuah device!, Tinggal kalian hubungin aja pake Bluetooth!. Bye
